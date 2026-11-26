@@ -108,7 +108,7 @@ struct $modify(PauseLayer) {
 
 struct $modify(UILayer) {
     static void onModify(auto& self) {
-        (void)self.setHookPriority("UILayer::handleKeypress", Priority::Late);
+        (void)self.setHookPriority("UILayer::keyDown", Priority::Late);
     }
 
     static inline int ckPlatformButton() {
@@ -328,9 +328,10 @@ struct $modify(UILayer) {
     }
 
     static inline bool allowKeyDownThrough = false;
-    void handleKeypress(cocos2d::enumKeyCodes key, bool down, double timestamp) {
+    // handleKeypress is inline in 2.2091 and cannot be hooked, so block vanilla key presses in keyDown instead
+    void keyDown(enumKeyCodes key, double timestamp) {
         if (key == enumKeyCodes::KEY_Escape || allowKeyDownThrough) {
-            UILayer::handleKeypress(key, down, timestamp);
+            UILayer::keyDown(key, timestamp);
             allowKeyDownThrough = false;
         }
     }
