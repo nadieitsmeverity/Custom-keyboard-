@@ -2,6 +2,7 @@
 - Update to Geode 6.0.0 and Geometry Dash 2.2091
 - Android only
 - Fix keyboard dispatcher access for 2.2091
+- Hook UILayer::keyDown instead of the now-inline UILayer::handleKeypress
 
 ## v2.2.2
 - Revert touch trigger fix due to users prefering the old behavior
