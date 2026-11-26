@@ -111,28 +111,28 @@ struct $modify(UILayer) {
         (void)self.setHookPriority("UILayer::handleKeypress", Priority::Late);
     }
 
-    static inline int platformButton() {
+    static inline int ckPlatformButton() {
         return 1;
     }
 
-    bool isPaused() {
-        return !this->isCurrentPlayLayer()
+    bool ckIsPaused() {
+        return !this->ckIsCurrentPlayLayer()
             || PlayLayer::get()->getParent()->getChildByType<PauseLayer>(0) != nullptr
             || PlayLayer::get()->getChildByType<GJDropDownLayer>(0) != nullptr;
     }
 
-    bool isEditorPlaytest() {
+    bool ckIsEditorPlaytest() {
         auto lel = LevelEditorLayer::get();
         if (!lel) return false;
         return lel->m_playbackMode == PlaybackMode::Playing;
     }
 
-    bool isCurrentPlayLayer() {
+    bool ckIsCurrentPlayLayer() {
         auto playLayer = CCScene::get()->getChildByType<PlayLayer>(0);
         return playLayer != nullptr && playLayer == PlayLayer::get() && playLayer->getChildByType<UILayer>(0) == this;
     }
 
-    void pressKeyFallthrough(enumKeyCodes key, bool down, double timestamp) {
+    void ckPressKeyFallthrough(enumKeyCodes key, bool down, double timestamp) {
         auto dispatcher = CCDirector::get()->getKeyboardDispatcher();
 
         auto shift = dispatcher->getShiftKeyPressed();
@@ -140,12 +140,12 @@ struct $modify(UILayer) {
         auto alt = dispatcher->getAltKeyPressed();
         auto cmd = dispatcher->getCommandKeyPressed();
 
-        pressKeyFallthrough(key, down, shift, ctrl, alt, cmd, timestamp);
+        ckPressKeyFallthrough(key, down, shift, ctrl, alt, cmd, timestamp);
     }
 
-    void pressKeyFallthrough(enumKeyCodes key, bool down, bool shift, bool ctrl, bool alt, bool cmd, double timestamp) {
+    void ckPressKeyFallthrough(enumKeyCodes key, bool down, bool shift, bool ctrl, bool alt, bool cmd, double timestamp) {
         // amazing hack
-        if (this->isPaused())
+        if (this->ckIsPaused())
             return;
 
         // enable quick keys - this mildly diverts from vanilla behavior
@@ -186,8 +186,8 @@ struct $modify(UILayer) {
         // delay by a single frame
         geode::Loader::get()->queueInMainThread([this, self = Ref(this)] {
 
-            this->defineKeybind("jump-p1", [this](bool down, bool repeat, double timestamp) {
-                if (repeat || (this->isPaused() && !this->isEditorPlaytest())) {
+            this->ckDefineKeybind("jump-p1", [this](bool down, bool repeat, double timestamp) {
+                if (repeat || (this->ckIsPaused() && !this->ckIsEditorPlaytest())) {
                     return ListenerResult::Propagate;
                 }
 
@@ -204,8 +204,8 @@ struct $modify(UILayer) {
                 }
                 return ListenerResult::Stop;
             });
-            this->defineKeybind("jump-p2", [this](bool down, bool repeat, double timestamp) {
-                if (repeat || (this->isPaused() && !this->isEditorPlaytest())) {
+            this->ckDefineKeybind("jump-p2", [this](bool down, bool repeat, double timestamp) {
+                if (repeat || (this->ckIsPaused() && !this->ckIsEditorPlaytest())) {
                     return ListenerResult::Propagate;
                 }
 
@@ -226,73 +226,73 @@ struct $modify(UILayer) {
             // do not do anything in the editor
             if (!PlayLayer::get()) return;
             
-            this->defineKeybind("place-checkpoint", [this](bool down, bool repeat, double timestamp) {
-                if (repeat || this->isPaused()) {
+            this->ckDefineKeybind("place-checkpoint", [this](bool down, bool repeat, double timestamp) {
+                if (repeat || this->ckIsPaused()) {
                     return ListenerResult::Propagate;
                 }
-                this->pressKeyFallthrough(KEY_Z, down, timestamp);
+                this->ckPressKeyFallthrough(KEY_Z, down, timestamp);
                 return ListenerResult::Stop;
             });
-            this->defineKeybind("delete-checkpoint", [this](bool down, bool repeat, double timestamp) {
-                if (repeat || this->isPaused()) {
+            this->ckDefineKeybind("delete-checkpoint", [this](bool down, bool repeat, double timestamp) {
+                if (repeat || this->ckIsPaused()) {
                     return ListenerResult::Propagate;
                 }
-                this->pressKeyFallthrough(KEY_X, down, timestamp);
+                this->ckPressKeyFallthrough(KEY_X, down, timestamp);
                 return ListenerResult::Stop;
             });
-            this->defineKeybind("pause-level", [this](bool down, bool repeat, double timestamp) {
-                if (!repeat && down && this->isCurrentPlayLayer() && !this->isPaused()) {
+            this->ckDefineKeybind("pause-level", [this](bool down, bool repeat, double timestamp) {
+                if (!repeat && down && this->ckIsCurrentPlayLayer() && !this->ckIsPaused()) {
                     PlayLayer::get()->pauseGame(true);
                     return ListenerResult::Stop;
                 }
                 return ListenerResult::Propagate;
             });
-            this->defineKeybind("restart-level", [this](bool down, bool repeat, double timestamp) {
-                if (repeat || this->isPaused() || !this->isCurrentPlayLayer()) {
+            this->ckDefineKeybind("restart-level", [this](bool down, bool repeat, double timestamp) {
+                if (repeat || this->ckIsPaused() || !this->ckIsCurrentPlayLayer()) {
                     return ListenerResult::Propagate;
                 }
-                this->pressKeyFallthrough(KEY_R, down, false, false, false, false, timestamp);
+                this->ckPressKeyFallthrough(KEY_R, down, false, false, false, false, timestamp);
                 return ListenerResult::Stop;
             });
-            this->defineKeybind("full-restart-level", [this](bool down, bool repeat, double timestamp) {
-                if (repeat || this->isPaused() || !this->isCurrentPlayLayer()) {
+            this->ckDefineKeybind("full-restart-level", [this](bool down, bool repeat, double timestamp) {
+                if (repeat || this->ckIsPaused() || !this->ckIsCurrentPlayLayer()) {
                     return ListenerResult::Propagate;
                 }
-                this->pressKeyFallthrough(KEY_R, down, false, true, false, false, timestamp);
+                this->ckPressKeyFallthrough(KEY_R, down, false, true, false, false, timestamp);
                 return ListenerResult::Stop;
             });
-            this->defineKeybind("move-left-p1", [this](bool down, bool repeat, double timestamp) {
-                if (repeat || this->isPaused()) {
+            this->ckDefineKeybind("move-left-p1", [this](bool down, bool repeat, double timestamp) {
+                if (repeat || this->ckIsPaused()) {
                     return ListenerResult::Propagate;
                 }
-                this->pressKeyFallthrough(KEY_A, down, timestamp);
+                this->ckPressKeyFallthrough(KEY_A, down, timestamp);
                 return ListenerResult::Stop;
             });
-            this->defineKeybind("move-right-p1", [this](bool down, bool repeat, double timestamp) {
-                if (repeat || this->isPaused()) {
+            this->ckDefineKeybind("move-right-p1", [this](bool down, bool repeat, double timestamp) {
+                if (repeat || this->ckIsPaused()) {
                     return ListenerResult::Propagate;
                 }
-                this->pressKeyFallthrough(KEY_D, down, timestamp);
+                this->ckPressKeyFallthrough(KEY_D, down, timestamp);
                 return ListenerResult::Stop;
             });
-            this->defineKeybind("move-left-p2", [this](bool down, bool repeat, double timestamp) {
-                if (repeat || this->isPaused()) {
+            this->ckDefineKeybind("move-left-p2", [this](bool down, bool repeat, double timestamp) {
+                if (repeat || this->ckIsPaused()) {
                     return ListenerResult::Propagate;
                 }
-                this->pressKeyFallthrough(KEY_Left, down, timestamp);
+                this->ckPressKeyFallthrough(KEY_Left, down, timestamp);
                 return ListenerResult::Stop;
             });
-            this->defineKeybind("move-right-p2", [this](bool down, bool repeat, double timestamp) {
-                if (repeat || this->isPaused()) {
+            this->ckDefineKeybind("move-right-p2", [this](bool down, bool repeat, double timestamp) {
+                if (repeat || this->ckIsPaused()) {
                     return ListenerResult::Propagate;
                 }
-                this->pressKeyFallthrough(KEY_Right, down, timestamp);
+                this->ckPressKeyFallthrough(KEY_Right, down, timestamp);
                 return ListenerResult::Stop;
             });
-            this->defineKeybind("toggle-hitboxes", [this](bool down, bool repeat, double timestamp) {
-                if (!repeat && down && this->isCurrentPlayLayer() && !this->isPaused()) {
+            this->ckDefineKeybind("toggle-hitboxes", [this](bool down, bool repeat, double timestamp) {
+                if (!repeat && down && this->ckIsCurrentPlayLayer() && !this->ckIsPaused()) {
                     // This assumes you have quick keys on
-                    this->pressKeyFallthrough(KEY_P, down, timestamp);
+                    this->ckPressKeyFallthrough(KEY_P, down, timestamp);
                     return ListenerResult::Stop;
                 }
                 return ListenerResult::Propagate;
@@ -317,7 +317,7 @@ struct $modify(UILayer) {
         return true;
     }
 
-    void defineKeybind(std::string id, CopyableFunction<bool(bool, bool, double)> callback) {
+    void ckDefineKeybind(std::string id, CopyableFunction<bool(bool, bool, double)> callback) {
         // adding the events to playlayer instead
         GJBaseGameLayer::get()->addEventListener(
             KeybindSettingPressedEventV3(Mod::get(), std::move(id)),

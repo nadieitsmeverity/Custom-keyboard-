@@ -1,3 +1,4 @@
+#include <Geode/binding/FLAlertLayer.hpp>
 #include <Geode/binding/LevelEditorLayer.hpp>
 #include <Geode/modify/EditorUI.hpp>
 #include <Geode/modify/EditorPauseLayer.hpp>
@@ -280,9 +281,10 @@ struct $modify(EditorUI) {
     bool isTopLevel() {
         if (CCIMEDispatcher::sharedDispatcher()->hasDelegate()) return false;
 
-        if (auto handler = static_cast<CCKeyboardHandler*>(CCKeyboardDispatcher::get()->m_pDelegates->lastObject())) {
-            // fix the pointer for comparison
-            return static_cast<CCKeyboardDelegate*>(this) == handler->m_pDelegate;
+        // if a popup or the editor pause menu is open on top, the editor is not the top level
+        if (auto scene = CCScene::get()) {
+            if (scene->getChildByType<FLAlertLayer>(0)) return false;
+            if (scene->getChildByType<EditorPauseLayer>(0)) return false;
         }
 
         return true;
