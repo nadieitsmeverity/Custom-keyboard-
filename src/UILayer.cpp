@@ -230,14 +230,19 @@ struct $modify(UILayer) {
                 if (repeat || this->ckIsPaused()) {
                     return ListenerResult::Propagate;
                 }
-                this->ckPressKeyFallthrough(KEY_Z, down, timestamp);
+                // call the practice mode button action directly (fake key presses no longer reach it in 2.2091)
+                if (down && PlayLayer::get() && PlayLayer::get()->m_isPracticeMode) {
+                    this->onCheck(nullptr);
+                }
                 return ListenerResult::Stop;
             });
             this->ckDefineKeybind("delete-checkpoint", [this](bool down, bool repeat, double timestamp) {
                 if (repeat || this->ckIsPaused()) {
                     return ListenerResult::Propagate;
                 }
-                this->ckPressKeyFallthrough(KEY_X, down, timestamp);
+                if (down && PlayLayer::get() && PlayLayer::get()->m_isPracticeMode) {
+                    this->onDeleteCheck(nullptr);
+                }
                 return ListenerResult::Stop;
             });
             this->ckDefineKeybind("pause-level", [this](bool down, bool repeat, double timestamp) {
@@ -251,14 +256,18 @@ struct $modify(UILayer) {
                 if (repeat || this->ckIsPaused() || !this->ckIsCurrentPlayLayer()) {
                     return ListenerResult::Propagate;
                 }
-                this->ckPressKeyFallthrough(KEY_R, down, false, false, false, false, timestamp);
+                if (down) {
+                    PlayLayer::get()->resetLevel();
+                }
                 return ListenerResult::Stop;
             });
             this->ckDefineKeybind("full-restart-level", [this](bool down, bool repeat, double timestamp) {
                 if (repeat || this->ckIsPaused() || !this->ckIsCurrentPlayLayer()) {
                     return ListenerResult::Propagate;
                 }
-                this->ckPressKeyFallthrough(KEY_R, down, false, true, false, false, timestamp);
+                if (down) {
+                    PlayLayer::get()->fullReset();
+                }
                 return ListenerResult::Stop;
             });
             this->ckDefineKeybind("move-left-p1", [this](bool down, bool repeat, double timestamp) {
