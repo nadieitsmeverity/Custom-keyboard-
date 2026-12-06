@@ -37,7 +37,7 @@ struct $modify(EditorPauseLayer) {
 
 struct $modify(EditorUI) {
     static void onModify(auto& self) {
-        (void)self.setHookPriority("EditorUI::keyDown", Priority::Replace);
+        (void)self.setHookPriority("EditorUI::keyDown", Priority::Late);
         (void)self.setHookPriority("EditorUI::keyUp", Priority::Late);
     }
 
@@ -94,64 +94,69 @@ struct $modify(EditorUI) {
                 return ListenerResult::Propagate;
             });
             this->defineKeybind("build-mode", [this](double timestamp) {
-                this->passThroughKeyDown(KEY_One, timestamp);
+                this->ckPress(m_buildModeBtn);
             });
             this->defineKeybind("edit-mode", [this](double timestamp) {
-                this->passThroughKeyDown(KEY_Two, timestamp);
+                this->ckPress(m_editModeBtn);
             });
             this->defineKeybind("delete-mode", [this](double timestamp) {
-                this->passThroughKeyDown(KEY_Three, timestamp);
+                this->ckPress(m_deleteModeBtn);
             });
             this->defineKeybind("rotate-ccw", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_Q, timestamp);
+                this->transformObjectCall(EditCommand::RotateCCW);
             });
             this->defineKeybind("rotate-cw", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_E, timestamp);
+                this->transformObjectCall(EditCommand::RotateCW);
             });
             this->defineKeybind("flip-x", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_Q, timestamp, KeyboardModifier::Alt);
+                this->transformObjectCall(EditCommand::FlipX);
             });
             this->defineKeybind("flip-y", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_E, timestamp, KeyboardModifier::Alt);
+                this->transformObjectCall(EditCommand::FlipY);
             });
             this->defineKeybind("delete", [this](double timestamp) {
-                this->passThroughKeyDown(KEY_Delete, timestamp);
+                this->onDeleteSelected(nullptr);
             });
             this->defineKeybind("undo", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_Z, timestamp, KeyboardModifier::Control);
+                this->undoLastAction(nullptr);
             });
             this->defineKeybind("redo", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_Z, timestamp, KeyboardModifier::Control | KeyboardModifier::Shift);
+                this->redoLastAction(nullptr);
             });
             this->defineKeybind("deselect-all", [this](double timestamp) {
-                this->passThroughKeyDown(KEY_D, timestamp, KeyboardModifier::Alt);
+                this->onDeselectAll(nullptr);
             });
             this->defineKeybind("copy", [this](double timestamp) {
-                this->passThroughKeyDown(KEY_C, timestamp, KeyboardModifier::Control);
+                this->onCopy(nullptr);
             });
             this->defineKeybind("paste", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_V, timestamp, KeyboardModifier::Control);
+                this->onPaste(nullptr);
             });
             this->defineKeybind("copy-paste", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_D, timestamp, KeyboardModifier::Control);
+                this->onDuplicate(nullptr);
             });
             this->defineKeybind("toggle-rotate", [this](double timestamp) {
-                this->passThroughKeyDown(KEY_R, timestamp);
+                this->ckPress(m_rotateBtn);
             });
             this->defineKeybind("toggle-transform", [this](double timestamp) {
                 this->passThroughKeyDown(KEY_T, timestamp, KeyboardModifier::Control);
             });
             this->defineKeybind("toggle-free-move", [this](double timestamp) {
-                this->passThroughKeyDown(KEY_F, timestamp);
+                this->ckPress(m_freeMoveBtn);
             });
             this->defineKeybind("toggle-swipe", [this](double timestamp) {
-                this->passThroughKeyDown(KEY_T, timestamp);
+                this->ckPress(m_swipeBtn);
             });
             this->defineKeybind("toggle-snap", [this](double timestamp) {
-                this->passThroughKeyDown(KEY_G, timestamp);
+                this->ckPress(m_snapBtn);
             });
-            this->defineKeybind("playtest", [this](double timestamp) {
-                this->passThroughKeyDown(KEY_Enter, timestamp);
+            this->defineKeybind("playtest", [this, lel](double timestamp) {
+                if (lel->m_playbackMode == PlaybackMode::Playing) {
+                    this->onStopPlaytest(nullptr);
+                }
+                else {
+                    this->onPlaytest(nullptr);
+                }
             });
             this->defineKeybind("playback-music", [this](double timestamp) {
                 // RobTop broke this in 2.2, which makes it trigger the playtest keybind
@@ -177,10 +182,10 @@ struct $modify(EditorUI) {
                 this->selectBuildTab(t);
             });
             this->defineKeybind("next-layer", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_Right, timestamp);
+                this->ckPress(m_layerNextBtn);
             });
             this->defineKeybind("prev-layer", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_Left, timestamp);
+                this->ckPress(m_layerPrevBtn);
             });
             this->defineKeybind("scroll-up", [this](bool repeat, double timestamp) {
                 this->moveGamelayer({ .0f, 10.f });
@@ -195,28 +200,28 @@ struct $modify(EditorUI) {
                 this->zoomOut(nullptr);
             });
             this->defineKeybind("move-obj-left", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_A, timestamp);
+                this->moveObjectCall(EditCommand::Left);
             });
             this->defineKeybind("move-obj-right", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_D, timestamp);
+                this->moveObjectCall(EditCommand::Right);
             });
             this->defineKeybind("move-obj-up", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_W, timestamp);
+                this->moveObjectCall(EditCommand::Up);
             });
             this->defineKeybind("move-obj-down", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_S, timestamp);
+                this->moveObjectCall(EditCommand::Down);
             });
             this->defineKeybind("move-obj-left-small", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_A, timestamp, KeyboardModifier::Shift);
+                this->moveObjectCall(EditCommand::SmallLeft);
             });
             this->defineKeybind("move-obj-right-small", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_D, timestamp, KeyboardModifier::Shift);
+                this->moveObjectCall(EditCommand::SmallRight);
             });
             this->defineKeybind("move-obj-up-small", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_W, timestamp, KeyboardModifier::Shift);
+                this->moveObjectCall(EditCommand::SmallUp);
             });
             this->defineKeybind("move-obj-down-small", [this](bool repeat, double timestamp) {
-                this->passThroughKeyDown(KEY_S, timestamp, KeyboardModifier::Shift);
+                this->moveObjectCall(EditCommand::SmallDown);
             });
             this->defineKeybind("lock-preview", [this](double timestamp) {
                 this->passThroughKeyDown(KEY_F1, timestamp);
@@ -334,9 +339,19 @@ struct $modify(EditorUI) {
 
     static inline bool s_allowPassThrough = false;
 
+    // presses a toolbar button the same way a tap would (does nothing if missing or disabled)
+    void ckPress(CCMenuItemSpriteExtra* btn) {
+        if (btn && btn->isEnabled()) {
+            btn->activate();
+        }
+    }
+
     void passThroughKeyDown(enumKeyCodes key, double timestamp, KeyboardModifier modifiers = KeyboardModifier::None) {
-        s_allowPassThrough = true;
+        static bool s_busy = false;
         auto d = CCKeyboardDispatcher::get();
+        if (!d || s_busy) return;
+        s_busy = true;
+        s_allowPassThrough = true;
         auto alt = d->m_bAltPressed;
         auto shift = d->m_bShiftPressed;
         auto ctrl = d->m_bControlPressed;
@@ -350,6 +365,8 @@ struct $modify(EditorUI) {
         d->m_bShiftPressed = shift;
         d->m_bControlPressed = ctrl;
         d->m_bCommandPressed = cmd;
+        s_allowPassThrough = false;
+        s_busy = false;
     }
 
     void keyDown(enumKeyCodes key, double timestamp) {
