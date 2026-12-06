@@ -49,7 +49,7 @@ struct $modify(EditorUI) {
         if (!EditorUI::init(lel))
             return false;
 
-        Loader::get()->queueInMainThread([this, lel] {
+        Loader::get()->queueInMainThread([this, lel, self = Ref(this)] {
             // handled in uilayer now
             /*this->defineKeybind("jump-p1", [lel](bool down, bool repeat, double timestamp) {
                 if (!repeat && lel->m_playbackMode == PlaybackMode::Playing) {
@@ -160,6 +160,7 @@ struct $modify(EditorUI) {
             });
             this->defineKeybind("prev-build-tab", [this](bool repeat, double timestamp) {
                 // not passthrough because this is different from vanilla
+                if (!m_tabsArray || m_tabsArray->count() == 0) return;
                 auto t = m_selectedTab - 1;
                 if (t < 0) {
                     t = m_tabsArray->count() - 1;
@@ -168,6 +169,7 @@ struct $modify(EditorUI) {
             });
             this->defineKeybind("next-build-tab", [this](bool repeat, double timestamp) {
                 // not passthrough because this is different from vanilla
+                if (!m_tabsArray || m_tabsArray->count() == 0) return;
                 auto t = m_selectedTab + 1;
                 if (t > static_cast<int>(m_tabsArray->count() - 1)) {
                     t = 0;

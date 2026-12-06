@@ -116,9 +116,10 @@ struct $modify(UILayer) {
     }
 
     bool ckIsPaused() {
-        return !this->ckIsCurrentPlayLayer()
-            || PlayLayer::get()->getParent()->getChildByType<PauseLayer>(0) != nullptr
-            || PlayLayer::get()->getChildByType<GJDropDownLayer>(0) != nullptr;
+        auto pl = PlayLayer::get();
+        if (!this->ckIsCurrentPlayLayer() || !pl || !pl->getParent()) return true;
+        return pl->getParent()->getChildByType<PauseLayer>(0) != nullptr
+            || pl->getChildByType<GJDropDownLayer>(0) != nullptr;
     }
 
     bool ckIsEditorPlaytest() {
@@ -128,7 +129,9 @@ struct $modify(UILayer) {
     }
 
     bool ckIsCurrentPlayLayer() {
-        auto playLayer = CCScene::get()->getChildByType<PlayLayer>(0);
+        auto scene = CCScene::get();
+        if (!scene) return false;
+        auto playLayer = scene->getChildByType<PlayLayer>(0);
         return playLayer != nullptr && playLayer == PlayLayer::get() && playLayer->getChildByType<UILayer>(0) == this;
     }
 
@@ -196,7 +199,9 @@ struct $modify(UILayer) {
                     return ListenerResult::Stop;
                 }*/
 
-                GJBaseGameLayer::get()->queueButton(1, down, false, timestamp);
+                if (auto layer = GJBaseGameLayer::get()) {
+                    layer->queueButton(1, down, false, timestamp);
+                }
                 if (down) {
                     m_p1Jumping = true;
                 } else {
@@ -214,7 +219,9 @@ struct $modify(UILayer) {
                     return ListenerResult::Stop;
                 }*/
 
-                GJBaseGameLayer::get()->queueButton(1, down, true, timestamp);
+                if (auto layer = GJBaseGameLayer::get()) {
+                    layer->queueButton(1, down, true, timestamp);
+                }
                 if (down) {
                     m_p2Jumping = true;
                 } else {
@@ -328,7 +335,9 @@ struct $modify(UILayer) {
 
     void ckDefineKeybind(std::string id, CopyableFunction<bool(bool, bool, double)> callback) {
         // adding the events to playlayer instead
-        GJBaseGameLayer::get()->addEventListener(
+        auto layer = GJBaseGameLayer::get();
+        if (!layer) return;
+        layer->addEventListener(
             KeybindSettingPressedEventV3(Mod::get(), std::move(id)),
             [callback = std::move(callback)](Keybind const& keybind, bool down, bool repeat, double timestamp) {
                 return callback(down, repeat, timestamp);
